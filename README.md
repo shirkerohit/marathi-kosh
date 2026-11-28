@@ -1,46 +1,47 @@
-# Getting Started with Create React App
+# Marathi Kosh (मराठी कोश)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A friendly, no-sign-in learning hub for anyone beginning Marathi. Learners can hear,
+trace and compare all the core letters, build everyday vocabulary, practise phrases and
+sentences, check themselves with a short quiz, and read about the language's history with
+links to reliable sources.
 
-## Available Scripts
+## What is inside
 
-In the project directory, you can run:
+- **Home dashboard** - six guided learning steps, topic stats and a short introduction to the language.
+- **स्वर / व्यञ्जन** - 11 vowels and 33 consonants in Practice and View All modes. Each letter has
+  pronunciation guidance, example words, a browser voice (where available) and a pointer-based
+  tracing canvas that works with a mouse, finger or stylus.
+- **Words** - 45 everyday words with transliteration, meanings, examples and a save-for-later star.
+- **Phrases** - 28 ready-to-use lines grouped by situation, each with a note on when to say it.
+- **Sentences** - 13 sentences with word-by-word breakdowns plus an interactive word-order builder.
+- **Quick quiz** - 12 multiple-choice questions with instant feedback; your best score is kept locally.
+- **History** - a timeline of the language's milestones with links to Britannica, Wikipedia,
+  Sahitya Akademi and the Government of Maharashtra.
+- **Mumbai touch** - an optional header toggle that adds respectful, city-themed notes to letters.
 
-### `npm start`
+Progress (practised letters, saved words, best quiz score) lives in `localStorage`. There are no
+accounts, no analytics and no server calls.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Project layout
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```
+src/
+  App.tsx                 app shell, navigation and page routing
+  App.css                 full visual design system and responsive layouts
+  data/content.ts         typed Marathi learning content and reference links
+  pages/                  Home, Alphabet, Words, Phrases, Sentences, Quiz, History
+  components/             TracingCanvas, SpeakButton
+  hooks/                  useSpeech, useProgress
+```
 
-### `npm test`
+## Getting started
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm install
+npm start        # http://localhost:3000
+npm test         # interactive test runner
+npm run build    # production bundle in build/
+```
 
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Speech playback uses the browser's Speech Synthesis API. If a Marathi voice is unavailable,
+the app falls back to a Hindi voice or simply continues without audio; no feature depends on it.

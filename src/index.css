@@ -1,13 +1,76 @@
+:root {
+  --paper: #fff8ec;
+  --paper-2: #fffdf7;
+  --ink: #3b241a;
+  --ink-soft: #6d5549;
+  --line: #ead9bf;
+  --saffron: #e8722a;
+  --saffron-deep: #c2410c;
+  --turmeric: #f2b53c;
+  --indigo: #27345c;
+  --teal: #0f766e;
+  --green: #1f5f51;
+  --rose: #f6ded4;
+  --shadow: 0 14px 34px rgba(88, 54, 30, 0.09);
+  --radius: 18px;
+  --dev-font: "Noto Serif Devanagari", "Nirmala UI", "Mangal", "Kohinoor Devanagari", serif;
+  --latin-font: "DM Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(242, 181, 60, 0.12), transparent 24rem),
+    radial-gradient(circle at 88% 18%, rgba(232, 114, 42, 0.1), transparent 26rem);
+  color: var(--ink);
+  font-family: var(--latin-font);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 3px;
+}
+
+.dev {
+  font-family: var(--dev-font);
+  font-weight: 600;
+}
+
+::selection {
+  background: #f9d9b0;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
