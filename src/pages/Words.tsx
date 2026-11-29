@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import SpeakButton from "../components/SpeakButton";
 import { words } from "../data/content";
+import { useHelper } from "../hooks/useHelper";
 
 type Props = {
   favorites: string[];
@@ -10,27 +11,28 @@ type Props = {
 const categories = ["All", ...Array.from(new Set(words.map((word) => word.category)))];
 
 const Words: React.FC<Props> = ({ favorites, onToggleFavorite }) => {
+  const { language, getCopyHelper, categoryLabel, getWordHelper } = useHelper();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return words.filter((word) => {
+      const helper = getWordHelper(word.id);
       const matchesCategory = category === "All" || word.category === category;
-      const haystack = `${word.word} ${word.roman} ${word.meaning}`.toLowerCase();
+      const haystack = `${word.word} ${word.roman} ${word.example ?? ""} ${helper.meaning}`.toLowerCase();
       return matchesCategory && (!needle || haystack.includes(needle));
     });
-  }, [query, category]);
+  }, [query, category, getWordHelper]);
 
   return (
-    <div className="page">
+    <div className="page words-page">
       <header className="page-header">
         <div>
           <p className="eyebrow">Your first vocabulary</p>
-          <h1>Everyday words <span className="dev">शब्द</span></h1>
-          <p className="page-lead">
-            Short, useful words you will hear at home, in a shop and on the street.
-            Search by Marathi, pronunciation or English meaning.
+          <h1>Everyday words <span className="dev">दैनंदिन शब्द</span></h1>
+          <p className="page-lead" lang={language}>
+            {getCopyHelper("words.lead")}
           </p>
         </div>
         <div className="page-badge"><strong>{words.length}</strong><span>words collected</span></div>
@@ -51,10 +53,12 @@ const Words: React.FC<Props> = ({ favorites, onToggleFavorite }) => {
           {categories.map((item) => (
             <button
               key={item}
+              type="button"
               className={`chip${category === item ? " chip--active" : ""}`}
+              aria-pressed={category === item}
               onClick={() => setCategory(item)}
             >
-              {item}
+              {item === "All" ? item : categoryLabel(item)}
             </button>
           ))}
         </div>
@@ -75,10 +79,11 @@ const Words: React.FC<Props> = ({ favorites, onToggleFavorite }) => {
         <div className="word-grid">
           {filtered.map((word) => {
             const isFavorite = favorites.includes(word.id);
+            const helper = getWordHelper(word.id);
             return (
               <article className="word-card" key={word.id}>
                 <div className="word-card-top">
-                  <span className="category-tag">{word.category}</span>
+                  <span className="category-tag">{categoryLabel(word.category)}</span>
                   <button
                     className={`favorite-button${isFavorite ? " favorite-button--on" : ""}`}
                     aria-label={`${isFavorite ? "Remove" : "Save"} ${word.word}`}
@@ -90,7 +95,7 @@ const Words: React.FC<Props> = ({ favorites, onToggleFavorite }) => {
                 </div>
                 <h2 className="dev word-card-word">{word.word}</h2>
                 <p className="word-card-roman">{word.roman}</p>
-                <p className="word-card-meaning">{word.meaning}</p>
+                <p className="word-card-meaning" lang={language}>{helper.meaning}</p>
                 {word.example && <p className="word-card-example dev">{word.example}</p>}
                 <SpeakButton text={word.word} label={`Listen to ${word.word}`} />
               </article>

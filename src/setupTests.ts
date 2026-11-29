@@ -18,4 +18,4 @@ HTMLCanvasElement.prototype.getContext = function getContext() {
       set: () => true,
     }
   ) as unknown as CanvasRenderingContext2D;
-} as typeof HTMLCanvasElement.prototype.getContext;
+} as unknown as typeof HTMLCanvasElement.prototype.getContext;

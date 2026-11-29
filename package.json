@@ -2,7 +2,14 @@
   "name": "teach-marathi",
   "version": "0.1.0",
   "private": true,
+  "homepage": ".",
+  "license": "MIT",
   "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "web-vitals": "^2.1.4"
+  },
+  "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -11,16 +18,18 @@
     "@types/node": "^16.18.126",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "react-scripts": "5.0.1",
-    "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4"
+    "typescript": "^4.9.5"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "typecheck": "tsc --noEmit",
+    "clean:cache": "node -e \"require('fs').rmSync('node_modules/.cache', { recursive: true, force: true })\"",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "verify": "CI=true react-scripts test --watchAll=false && npm run typecheck && npm run clean:cache && CI=true react-scripts build && npm run check:seo && npm run check:release",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {

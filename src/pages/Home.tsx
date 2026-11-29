@@ -1,25 +1,34 @@
 import React from "react";
-import { history, phrases, quizQuestions, sentences, words } from "../data/content";
+import {
+  consonants,
+  conversations,
+  history,
+  mumbaiScenes,
+  numberEntries,
+  phrases,
+  quizQuestions,
+  QUIZ_ROUND_SIZE,
+  sentences,
+  vowels,
+  words,
+} from "../data/content";
+import { useHelper } from "../hooks/useHelper";
 
 type Props = {
   navigate: (page: string) => void;
 };
 
 const Home: React.FC<Props> = ({ navigate }) => {
+  const { language, getCopyHelper, getMumbaiSceneHelper } = useHelper();
   const paths = [
-    { icon: "अ", title: "1. Meet the alphabet", text: "Hear and trace all 11 swar and 33 vyanjan at your own pace.", page: "swar", tone: "saffron" },
-    { icon: "आ", title: "2. Collect words", text: "Start with family, food and the things you see every day.", page: "words", tone: "turmeric" },
-    { icon: "इ", title: "3. Speak in phrases", text: "Ready-made lines for greetings, travel, shops and help.", page: "phrases", tone: "teal" },
-    { icon: "ई", title: "4. Build sentences", text: "See how Marathi puts a sentence together, word by word.", page: "sentences", tone: "indigo" },
-    { icon: "उ", title: "5. Check yourself", text: "A short quiz turns what you read into what you remember.", page: "quiz", tone: "rose" },
-    { icon: "ऊ", title: "6. Discover the glory", text: "Meet the poets, saints and milestones behind the language.", page: "history", tone: "green" },
-  ];
-
-  const mumbai = [
-    { emoji: "🚆", title: "Local train", text: "‘लोकल आली का?’ is a question heard on every platform." },
-    { emoji: "🍱", title: "Dabbawala", text: "A lunchbox travels across the city, almost always on time." },
-    { emoji: "🌊", title: "Marine Drive", text: "The Queen's Necklace, best seen after the monsoon clears." },
-    { emoji: "🏛️", title: "Gateway of India", text: "Where the harbour meets the city's old stone stories." },
+    { icon: "अ", title: "1. Meet the alphabet", copyKey: "home.step.alphabet", page: "swar", tone: "saffron" },
+    { icon: "आ", title: "2. Collect words", copyKey: "home.step.words", page: "words", tone: "turmeric" },
+    { icon: "इ", title: "3. Count in detail", copyKey: "home.step.numbers", page: "numbers", tone: "saffron" },
+    { icon: "ई", title: "4. Speak in phrases", copyKey: "home.step.phrases", page: "phrases", tone: "teal" },
+    { icon: "उ", title: "5. Build sentences", copyKey: "home.step.sentences", page: "sentences", tone: "indigo" },
+    { icon: "ऊ", title: "6. Hold a conversation", copyKey: "home.step.conversations", page: "conversations", tone: "teal" },
+    { icon: "ए", title: "7. Check yourself", copyKey: "home.step.quiz", page: "quiz", tone: "rose" },
+    { icon: "ऐ", title: "8. Discover the glory", copyKey: "home.step.history", page: "history", tone: "green" },
   ];
 
   return (
@@ -28,16 +37,13 @@ const Home: React.FC<Props> = ({ navigate }) => {
         <div className="hero-copy">
           <p className="eyebrow">A learner's home for मराठी</p>
           <h1>Your path to Marathi</h1>
-          <p className="hero-lead">
-            Start from the first letter and grow into real conversations. Listen, trace,
-            repeat and remember - no account, no pressure, just steady practice.
-          </p>
+          <p className="hero-lead" lang={language}>{getCopyHelper("home.lead")}</p>
           <div className="hero-actions">
             <button className="button button--primary" onClick={() => navigate("swar")}>
               Start with अ आ इ ई <span aria-hidden="true">→</span>
             </button>
             <button className="button button--ghost" onClick={() => navigate("quiz")}>
-              Take a 12-question quiz
+              Take a {QUIZ_ROUND_SIZE}-question quiz
             </button>
             <button className="button button--ghost" onClick={() => navigate("words")}>
               Browse words
@@ -54,11 +60,13 @@ const Home: React.FC<Props> = ({ navigate }) => {
       </section>
 
       <section className="stats-strip" aria-label="What you will learn">
-        <div className="stat"><strong>11 swar</strong><span>vowels to begin with</span></div>
-        <div className="stat"><strong>33 vyanjan</strong><span>consonants, grouped by sound</span></div>
+        <div className="stat"><strong>{vowels.length} swar</strong><span>vowels to begin with</span></div>
+        <div className="stat"><strong>{consonants.length} vyanjan</strong><span>consonants, grouped by sound</span></div>
         <div className="stat"><strong>{words.length} words</strong><span>everyday vocabulary</span></div>
+        <div className="stat"><strong>{numberEntries.length} numbers</strong><span>digits to decimals</span></div>
         <div className="stat"><strong>{phrases.length} phrases</strong><span>real things to say</span></div>
         <div className="stat"><strong>{sentences.length} sentences</strong><span>with word-by-word meaning</span></div>
+        <div className="stat"><strong>{conversations.length} dialogues</strong><span>two-way conversations to follow</span></div>
         <div className="stat"><strong>{quizQuestions.length} quiz items</strong><span>to check your progress</span></div>
       </section>
 
@@ -66,9 +74,8 @@ const Home: React.FC<Props> = ({ navigate }) => {
         <div className="section-heading">
           <div>
             <p className="eyebrow">Step by step</p>
-            <h2>Six small steps, one steady journey</h2>
+            <h2>Eight small steps, one steady journey</h2>
           </div>
-          <p className="section-note">Visit them in order, or jump to whatever you need today.</p>
         </div>
         <div className="path-grid">
           {paths.map((path) => (
@@ -79,7 +86,7 @@ const Home: React.FC<Props> = ({ navigate }) => {
             >
               <span className="path-glyph" aria-hidden="true">{path.icon}</span>
               <span className="path-title">{path.title}</span>
-              <span className="path-text">{path.text}</span>
+              <span className="path-text" lang={language}>{getCopyHelper(path.copyKey)}</span>
               <span className="path-arrow" aria-hidden="true">Open →</span>
             </button>
           ))}
@@ -92,20 +99,16 @@ const Home: React.FC<Props> = ({ navigate }) => {
           <h2>Practice that feels like play</h2>
           <div className="feature-list">
             <div className="feature"><span aria-hidden="true">👂</span><div><strong>Listen first</strong><p>Tap the speaker icon to hear a native-style voice where your browser supports it.</p></div></div>
-            <div className="feature"><span aria-hidden="true">✍️</span><div><strong>Trace with a finger or mouse</strong><p>A faded letter sits under your strokes, so you can learn its shape by doing.</p></div></div>
-            <div className="feature"><span aria-hidden="true">🧩</span><div><strong>Understand the pieces</strong><p>Every sentence is split into words with its job explained in plain English.</p></div></div>
-            <div className="feature"><span aria-hidden="true">🌱</span><div><strong>Come back anytime</strong><p>Letters you have practised are remembered in this browser, without any sign-in.</p></div></div>
+            <div className="feature"><span aria-hidden="true">✍️</span><div><strong>Trace with a finger or mouse</strong><p lang={language}>{getCopyHelper("home.feature.letters")}</p></div></div>
+            <div className="feature"><span aria-hidden="true">🧩</span><div><strong>Understand the pieces</strong><p lang={language}>{getCopyHelper("home.feature.words")}</p></div></div>
+            <div className="feature"><span aria-hidden="true">🌱</span><div><strong>Come back anytime</strong><p lang={language}>{getCopyHelper("home.feature.practise")}</p></div></div>
           </div>
         </div>
         <div className="glory-panel">
           <p className="eyebrow">The glory of Marathi</p>
           <h2>Old roots, living voice</h2>
-          <p>
-            From Maharashtri Prakrit to the poems of Dnyaneshwar and Tukaram, Marathi has
-            carried philosophy, devotion and everyday life for more than a thousand years.
-            Today it is spoken by over eight crore people.
-          </p>
-          <blockquote>"मराठी ही फक्त भाषा नाही, एक सोय आहे - a way of being at home."</blockquote>
+          <p lang={language}>{getCopyHelper("home.glory.lead")}</p>
+          <blockquote lang={language}>{getCopyHelper("home.glory.quote")}</blockquote>
           <button className="button button--primary" onClick={() => navigate("history")}>
             Explore the history <span aria-hidden="true">→</span>
           </button>
@@ -115,21 +118,29 @@ const Home: React.FC<Props> = ({ navigate }) => {
         </div>
       </section>
 
-      <section className="section mumbai-section">
+      <section className="section mumbai-section" aria-labelledby="mumbai-heading">
         <div className="section-heading">
           <div>
             <p className="eyebrow">A little Mumbai, respectfully</p>
-            <h2>The city as your classroom</h2>
+            <h2 id="mumbai-heading">The city as your classroom</h2>
+            <p className="section-hint">Every scene comes with a Marathi statement you can say today.</p>
           </div>
-          <p className="section-note">Turn on Mumbai notes in the header to see these beside letters too.</p>
         </div>
         <div className="mumbai-grid">
-          {mumbai.map((item) => (
-            <article className="mumbai-card" key={item.title}>
-              <span className="mumbai-emoji" aria-hidden="true">{item.emoji}</span>
-              <div><strong>{item.title}</strong><p>{item.text}</p></div>
-            </article>
-          ))}
+          {mumbaiScenes.map((scene) => {
+            const helper = getMumbaiSceneHelper(scene.id);
+            return (
+              <article className="mumbai-card" key={scene.id}>
+                <span className="mumbai-emoji" aria-hidden="true">{scene.emoji}</span>
+                <div>
+                  <strong lang={language}>{helper.title}</strong>
+                  <p className="mumbai-phrase dev" lang="mr">{scene.phrase}</p>
+                  <p className="mumbai-roman">{scene.roman} <span lang={language}>- {helper.meaning}</span></p>
+                  <p lang={language}>{helper.text}</p>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
     </div>

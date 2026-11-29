@@ -5,19 +5,19 @@ import {
   consonantGroups,
   consonants,
   groupLabels,
-  mumbaiNotes,
   vowels,
   type AlphabetLetter,
 } from "../data/content";
+import { useHelper } from "../hooks/useHelper";
 
 type Props = {
   kind: "swar" | "vyanjan";
-  mumbaiOn: boolean;
   practised: string[];
-  onPractise: (id: string) => void;
+  onTogglePractise: (id: string) => void;
 };
 
-const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) => {
+const Alphabet: React.FC<Props> = ({ kind, practised, onTogglePractise }) => {
+  const { language, t, getCopyHelper, getLetterHelper, getGroupLabelHelper, getMumbaiNoteHelper } = useHelper();
   const letters = kind === "swar" ? vowels : consonants;
   const [index, setIndex] = useState(0);
   const [mode, setMode] = useState<"practice" | "viewAll">("practice");
@@ -30,6 +30,9 @@ const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) =>
   }, [kind]);
 
   const current = letters[index];
+  const letterHelper = getLetterHelper(current.id);
+  const groupHelper = getGroupLabelHelper(current.category);
+  const mumbaiNote = getMumbaiNoteHelper(current.char);
   const groups = useMemo(() => {
     if (kind === "swar") return [{ key: "swar", items: vowels }];
     return Object.entries(consonantGroups).map(([key, chars]) => ({
@@ -51,12 +54,12 @@ const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) =>
           <p className="eyebrow">{kind === "swar" ? "The open sounds" : "The speech sounds"}</p>
           <h1>
             Learn {kind === "swar" ? "swar" : "vyanjan"}{" "}
-            <span className="dev">{kind === "swar" ? "स्वर" : "व्यञ्जन"}</span>
+            <span className="dev">{kind === "swar" ? "स्वर" : "व्यंजन "}</span>
           </h1>
-          <p className="page-lead">
+          <p className="page-lead" lang={language}>
             {kind === "swar"
-              ? "Eleven vowels are the heartbeat of Marathi. Listen to each one, then trace it."
-              : "Thirty-three consonants, arranged the traditional way - from the throat to the lips."}
+              ? getCopyHelper("alphabet.swar.lead")
+              : getCopyHelper("alphabet.vyanjan.lead")}
           </p>
         </div>
         <div className="mode-switch" role="group" aria-label="Alphabet view">
@@ -88,12 +91,12 @@ const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) =>
               <div className="letter-details">
                 <div className="detail-row">
                   <span className="detail-label" data-testid="letter-sound">Sound</span>
-                  <span className="detail-value">{current.sound}</span>
+                  <span className="detail-value" lang={language}>{letterHelper.sound}</span>
                 </div>
                 <div className="detail-row">
                   <span className="detail-label">Group</span>
                   <span className="detail-value">
-                    {groupLabels[current.category].marathi} · {current.category}
+                    {groupLabels[current.category].marathi} · <span lang={language}>{groupHelper.label}</span>
                   </span>
                 </div>
                 <div className="detail-row">
@@ -105,23 +108,25 @@ const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) =>
 
             <div className="tip-box">
               <span aria-hidden="true">💡</span>
-              <p><strong>Pronunciation tip:</strong> {current.tip}</p>
+              <p lang={language}><strong>{t("pronunciationTip")}</strong> {letterHelper.tip}</p>
             </div>
 
-            {mumbaiOn && mumbaiNotes[current.char] && (
+            {mumbaiNote && (
               <div className="mumbai-note">
                 <span aria-hidden="true">🚆</span>
-                <p><strong>Mumbai note:</strong> {mumbaiNotes[current.char]}</p>
+                <p lang={language}><strong>{t("inContext")}</strong> {mumbaiNote}</p>
               </div>
             )}
 
             <div className="example-box">
-              <h3>Start with these words</h3>
+              <h3>{t("exampleWords")}</h3>
               <div className="example-list">
-                {current.examples.map((example) => (
+                {current.examples.map((example, exampleIndex) => (
                   <div className="example-item" key={example.word}>
                     <span className="dev example-word">{example.word}</span>
-                    <span className="example-meaning">{example.meaning}</span>
+                    <span className="example-meaning" lang={language}>
+                      {letterHelper.examples[exampleIndex]?.meaning ?? example.meaning}
+                    </span>
                     <SpeakButton text={example.word} compact label={`Listen to ${example.word}`} />
                   </div>
                 ))}
@@ -134,7 +139,9 @@ const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) =>
               <button className="button button--ghost" aria-label="Next letter" onClick={() => move(1)}>Next →</button>
               <button
                 className={`button ${practised.includes(current.id) ? "button--done" : "button--primary"}`}
-                onClick={() => onPractise(current.id)}
+                aria-pressed={practised.includes(current.id)}
+                title={practised.includes(current.id) ? "Mark as pending" : "Mark as practised"}
+                onClick={() => onTogglePractise(current.id)}
               >
                 {practised.includes(current.id) ? "✓ Practised" : "I practised this"}
               </button>
@@ -167,35 +174,39 @@ const Alphabet: React.FC<Props> = ({ kind, mumbaiOn, practised, onPractise }) =>
         </div>
       ) : (
         <div className="all-letters" data-testid="letter-grid">
-          {groups.map((group) => (
-            <section className="letter-group" key={group.key}>
-              <div className="group-heading">
-                <h2>{groupLabels[group.key].marathi}</h2>
-                <span>{groupLabels[group.key].hint}</span>
-                {practised.length > 0 && (
-                  <span className="group-progress">
-                    {group.items.filter((item) => practised.includes(item.id)).length}/{group.items.length} practised
-                  </span>
-                )}
-              </div>
-              <div className="letter-grid">
-                {group.items.map((letter) => (
-                  <button
-                    key={letter.id}
-                    className={`letter-tile${practised.includes(letter.id) ? " letter-tile--done" : ""}`}
-                    onClick={() => {
-                      setIndex(letters.findIndex((item) => item.id === letter.id));
-                      setMode("practice");
-                    }}
-                  >
-                    <span className="dev letter-tile-glyph">{letter.char}</span>
-                    <span className="letter-tile-roman">{letter.roman}</span>
-                    {practised.includes(letter.id) && <span className="letter-tile-check" aria-label="practised">✓</span>}
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
+          {groups.map((group) => {
+            const helper = getGroupLabelHelper(group.key);
+            return (
+              <section className="letter-group" key={group.key}>
+                <div className="group-heading">
+                  <h2>{groupLabels[group.key].marathi}</h2>
+                  <span lang={language}>{helper.label}</span>
+                  <span lang={language}>{helper.hint}</span>
+                  {practised.length > 0 && (
+                    <span className="group-progress">
+                      {group.items.filter((item) => practised.includes(item.id)).length}/{group.items.length} practised
+                    </span>
+                  )}
+                </div>
+                <div className="letter-grid">
+                  {group.items.map((letter) => (
+                    <button
+                      key={letter.id}
+                      className={`letter-tile${practised.includes(letter.id) ? " letter-tile--done" : ""}`}
+                      onClick={() => {
+                        setIndex(letters.findIndex((item) => item.id === letter.id));
+                        setMode("practice");
+                      }}
+                    >
+                      <span className="dev letter-tile-glyph">{letter.char}</span>
+                      <span className="letter-tile-roman">{letter.roman}</span>
+                      {practised.includes(letter.id) && <span className="letter-tile-check" aria-label="practised">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>

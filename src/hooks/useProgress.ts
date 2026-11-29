@@ -37,12 +37,13 @@ export function useProgress() {
     }
   }, [progress]);
 
-  const markLetter = useCallback((id: string) => {
-    setProgress((current) =>
-      current.letters.includes(id)
-        ? current
-        : { ...current, letters: [...current.letters, id] }
-    );
+  const toggleLetter = useCallback((id: string) => {
+    setProgress((current) => ({
+      ...current,
+      letters: current.letters.includes(id)
+        ? current.letters.filter((item) => item !== id)
+        : [...current.letters, id],
+    }));
   }, []);
 
   const toggleFavorite = useCallback((id: string) => {
@@ -60,5 +61,5 @@ export function useProgress() {
     );
   }, []);
 
-  return { progress, markLetter, toggleFavorite, setQuizBest };
+  return { progress, toggleLetter, toggleFavorite, setQuizBest };
 }

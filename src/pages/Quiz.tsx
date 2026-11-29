@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { quizQuestions } from "../data/content";
+import { QUIZ_ROUND_SIZE, pickQuizQuestions } from "../data/content";
+import { useHelper } from "../hooks/useHelper";
 
 type Props = {
   best: number;
@@ -7,17 +8,21 @@ type Props = {
 };
 
 const Quiz: React.FC<Props> = ({ best, onBest }) => {
+  const { language, getCopyHelper, getQuizHelper } = useHelper();
+  const [questions, setQuestions] = useState(() => pickQuizQuestions(QUIZ_ROUND_SIZE));
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const question = quizQuestions[index];
-  const isRight = selected === question.answer;
+  const question = questions[index];
+  const helper = getQuizHelper(question.id);
+  const { options, hint, correctOptionIndex } = helper;
+  const isRight = selected === correctOptionIndex;
 
   const check = () => {
-    if (!selected || checked) return;
+    if (selected === null || checked) return;
     if (isRight) {
       setScore((value) => value + 1);
     }
@@ -25,7 +30,7 @@ const Quiz: React.FC<Props> = ({ best, onBest }) => {
   };
 
   const next = () => {
-    if (index === quizQuestions.length - 1) {
+    if (index === questions.length - 1) {
       const finalScore = score;
       onBest(finalScore);
       setFinished(true);
@@ -37,6 +42,7 @@ const Quiz: React.FC<Props> = ({ best, onBest }) => {
   };
 
   const restart = () => {
+    setQuestions(pickQuizQuestions(QUIZ_ROUND_SIZE));
     setIndex(0);
     setSelected(null);
     setChecked(false);
@@ -45,13 +51,13 @@ const Quiz: React.FC<Props> = ({ best, onBest }) => {
   };
 
   if (finished) {
-    const percent = Math.round((score / quizQuestions.length) * 100);
+    const percent = Math.round((score / questions.length) * 100);
     return (
       <div className="page quiz-page">
         <div className="quiz-result">
           <span className="quiz-result-emoji" aria-hidden="true">{percent >= 80 ? "🎉" : percent >= 50 ? "👏" : "🌱"}</span>
           <p className="eyebrow">Quiz complete</p>
-          <h1>You scored {score} / {quizQuestions.length}</h1>
+          <h1>You scored {score} / {questions.length}</h1>
           <p>
             {percent >= 80
               ? "Excellent work. You are ready to start speaking in short sentences."
@@ -75,46 +81,59 @@ const Quiz: React.FC<Props> = ({ best, onBest }) => {
         <div>
           <p className="eyebrow">Check what sticks</p>
           <h1>Quick quiz <span className="dev">छोटी चाचणी</span></h1>
-          <p className="page-lead">Twelve small questions. No timer, no judgement - just useful feedback.</p>
+          <p className="page-lead" lang={language}>
+            {getCopyHelper("quiz.lead")}
+          </p>
         </div>
         <div className="page-badge"><strong>{best}</strong><span>best score saved here</span></div>
       </header>
 
       <div className="quiz-card">
         <div className="quiz-progress">
-          <div className="quiz-progress-bar"><span style={{ width: `${((index + 1) / quizQuestions.length) * 100}%` }} /></div>
-          <span>Question {index + 1} / {quizQuestions.length}</span>
+          <div className="quiz-progress-bar"><span style={{ width: `${((index + 1) / questions.length) * 100}%` }} /></div>
+          <span>Question {index + 1} / {questions.length}</span>
         </div>
 
-        <h2>{question.question}</h2>
+        <h2 lang={language}>{helper.question}</h2>
         <div className="quiz-options" role="group" aria-label="Answer options">
-          {question.options.map((option) => (
+          {options.map((option, optionIndex) => (
             <button
-              key={option}
-              className={`quiz-option${selected === option ? " quiz-option--selected" : ""}${checked && option === question.answer ? " quiz-option--right" : ""}${checked && selected === option && !isRight ? " quiz-option--wrong" : ""}`}
-              onClick={() => { if (!checked) setSelected(option); }}
+              key={optionIndex}
+              className={`quiz-option${selected === optionIndex ? " quiz-option--selected" : ""}${checked && optionIndex === correctOptionIndex ? " quiz-option--right" : ""}${checked && selected === optionIndex && !isRight ? " quiz-option--wrong" : ""}`}
+              onClick={() => { if (!checked) setSelected(optionIndex); }}
               disabled={checked}
+              lang={language}
             >
               {option}
             </button>
           ))}
         </div>
 
-        {!checked && (
-          <button className="button button--primary quiz-action" onClick={check} disabled={!selected}>
-            Check answer
-          </button>
-        )}
-
-        {checked && (
-          <div className={`quiz-feedback ${isRight ? "quiz-feedback--good" : "quiz-feedback--try"}`}>
-            <strong>{isRight ? "✓ Correct!" : `Not quite. The answer is ${question.answer}.`}</strong>
-            <p>{question.hint}</p>
-            <button className="button button--primary quiz-action" onClick={next}>
-              {index === quizQuestions.length - 1 ? "See result" : "Next question →"}
+        <div className="quiz-action-slot" data-testid="quiz-action-slot" aria-live="polite">
+          {!checked && (
+            <button className="button button--primary quiz-action" onClick={check} disabled={selected === null}>
+              Check answer
             </button>
-          </div>
-        )}
+          )}
+
+          {checked && (
+            <div className={`quiz-feedback ${isRight ? "quiz-feedback--good" : "quiz-feedback--try"}`}>
+              <strong>
+                {isRight ? (
+                  "✓ Correct!"
+                ) : (
+                  <>
+                    Not quite. The answer is <span lang={language}>{options[correctOptionIndex]}</span>.
+                  </>
+                )}
+              </strong>
+              <p lang={language}>{hint}</p>
+              <button className="button button--primary quiz-action" onClick={next}>
+                {index === questions.length - 1 ? "See result" : "Next question →"}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

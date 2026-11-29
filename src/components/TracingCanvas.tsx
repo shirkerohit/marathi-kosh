@@ -46,8 +46,19 @@ const TracingCanvas: React.FC<Props> = ({ glyph, guideVisible }) => {
       ctx.fillStyle = "rgba(92, 58, 44, 0.16)";
       ctx.font = `600 ${Math.round(SIZE * 0.68)}px "Noto Serif Devanagari", serif`;
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(glyph, SIZE / 2, SIZE / 2 + 8);
+      ctx.textBaseline = "alphabetic";
+      // Devanagari glyphs sit high above the alphabetic baseline. Centre the
+      // visible ink, not the baseline, so the letter does not drift upwards.
+      const metrics = ctx.measureText?.(glyph);
+      const ascent =
+        typeof metrics?.actualBoundingBoxAscent === "number"
+          ? metrics.actualBoundingBoxAscent
+          : SIZE * 0.34;
+      const descent =
+        typeof metrics?.actualBoundingBoxDescent === "number"
+          ? metrics.actualBoundingBoxDescent
+          : SIZE * 0.1;
+      ctx.fillText(glyph, SIZE / 2, SIZE / 2 + (ascent - descent) / 2);
     }
 
     ctx.strokeStyle = "#C2410C";

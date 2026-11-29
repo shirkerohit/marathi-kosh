@@ -15,6 +15,10 @@ describe("TracingCanvas pointer input", () => {
       lineTo: jest.fn(),
       stroke,
       fillText: jest.fn(),
+      measureText: jest.fn().mockReturnValue({
+        actualBoundingBoxAscent: 70,
+        actualBoundingBoxDescent: 10,
+      }),
     };
     const getContext = jest
       .spyOn(HTMLCanvasElement.prototype, "getContext")
@@ -30,6 +34,7 @@ describe("TracingCanvas pointer input", () => {
       fireEvent.pointerUp(canvas, { pointerId: 1 });
 
       expect(stroke).toHaveBeenCalled();
+      expect(context.fillText).toHaveBeenCalledWith("अ", 180, 210);
       expect(consoleError).not.toHaveBeenCalled();
     } finally {
       consoleError.mockRestore();
