@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shirkerohit.github.io/teach-marathi/sitemap.xml
+Sitemap: https://shirkerohit.github.io/marathi-kosh/sitemap.xml

@@ -43,7 +43,7 @@ const walk = (relativeDir) => {
 
 ["src", "public", "scripts", ".github"].forEach(walk);
 [
-  ".env",
+  ".env.example",
   "CONTRIBUTING.md",
   "LICENSE",
   "README.md",
@@ -87,18 +87,24 @@ requiredFiles.forEach((file) => {
   if (!exists(file)) fail(`${file}: required release file is missing`);
 });
 
-const env = read(".env");
-if (!env.includes("REACT_APP_SITE_URL=https://shirkerohit.github.io/teach-marathi/")) {
-  fail(".env: canonical site URL is missing or incorrect");
+const envExample = read(".env.example");
+if (!envExample.includes("REACT_APP_SITE_URL=https://shirkerohit.github.io/marathi-kosh/")) {
+  fail(".env.example: canonical site URL is missing or incorrect");
 }
-if (!env.includes("REACT_APP_GITHUB_REPO_URL=https://github.com/shirkerohit/marathi-kosh")) {
-  fail(".env: GitHub repository URL is missing or incorrect");
+if (!envExample.includes("REACT_APP_GITHUB_REPO_URL=https://github.com/shirkerohit/marathi-kosh")) {
+  fail(".env.example: GitHub repository URL is missing or incorrect");
 }
 
 const workflow = read(".github/workflows/deploy.yml");
 if (!workflow.includes("npm run verify")) fail("deploy workflow: verify step is missing");
 if (!workflow.includes("actions/deploy-pages@v4")) {
   fail("deploy workflow: deploy-pages@v4 is missing");
+}
+if (!workflow.includes("REACT_APP_SITE_URL: https://shirkerohit.github.io/marathi-kosh/")) {
+  fail("deploy workflow: canonical site URL env is missing or incorrect");
+}
+if (!workflow.includes("REACT_APP_GITHUB_REPO_URL: https://github.com/shirkerohit/marathi-kosh")) {
+  fail("deploy workflow: GitHub repository URL env is missing or incorrect");
 }
 
 if (failures.length > 0) {

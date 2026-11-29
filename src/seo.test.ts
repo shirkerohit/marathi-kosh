@@ -38,7 +38,7 @@ describe("production SEO metadata", () => {
 
     expect(robots).toMatch(/User-agent:\s*\*/);
     expect(robots).not.toMatch(/Disallow:\s*\//);
-    expect(robots).toMatch(/Sitemap:\s*https:\/\/shirkerohit\.github\.io\/teach-marathi\/sitemap\.xml/);
-    expect(sitemap).toMatch(/<loc>https:\/\/shirkerohit\.github\.io\/teach-marathi\/<\/loc>/);
+    expect(robots).toMatch(/Sitemap:\s*https:\/\/shirkerohit\.github\.io\/marathi-kosh\/sitemap\.xml/);
+    expect(sitemap).toMatch(/<loc>https:\/\/shirkerohit\.github\.io\/marathi-kosh\/<\/loc>/);
   });
 });

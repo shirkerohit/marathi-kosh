@@ -17,6 +17,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      REACT_APP_SITE_URL: https://shirkerohit.github.io/marathi-kosh/
+      REACT_APP_AUTHOR_NAME: "रोहित शिर्के"
+      REACT_APP_AUTHOR_URL: https://shirkerohit.github.io
+      REACT_APP_AUTHOR_TAGLINE: "मराठीसाठी, मराठीच्या प्रेमातून"
+      REACT_APP_GITHUB_REPO_URL: https://github.com/shirkerohit/marathi-kosh
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

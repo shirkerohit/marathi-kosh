@@ -7,11 +7,11 @@ const html = fs.readFileSync(path.join(buildDir, "index.html"), "utf8");
 
 const requiredPatterns = [
   /<html lang="mr">/,
-  /<link rel="canonical" href="https:\/\/shirkerohit\.github\.io\/teach-marathi\/"\s*\/>/,
-  /property="og:image" content="https:\/\/shirkerohit\.github\.io\/teach-marathi\/og-image\.png"/,
+  /<link rel="canonical" href="https:\/\/shirkerohit\.github\.io\/marathi-kosh\/"\s*\/>/,
+  /property="og:image" content="https:\/\/shirkerohit\.github\.io\/marathi-kosh\/og-image\.png"/,
   /name="twitter:card" content="summary_large_image"/,
   /"@type":"WebSite"/,
-  /"url":"https:\/\/shirkerohit\.github\.io\/teach-marathi\/"/,
+  /"url":"https:\/\/shirkerohit\.github\.io\/marathi-kosh\/"/,
 ];
 
 const missing = requiredPatterns.filter((pattern) => !pattern.test(html));
